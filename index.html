@@ -40,8 +40,8 @@ main{padding:env(safe-area-inset-top,0px) 0 var(--b)}
 .time small{font-size:14px;font-weight:400;letter-spacing:0;margin-top:3px}.time [aria-pressed=true]{background:var(--r);color:#fff;font-weight:500}
 .home{display:grid;gap:14px;padding-top:14px}.fig{width:100%;height:clamp(210px,32svh,380px)}
 .menu{display:grid;gap:12px;align-content:start}
-.tabs{display:flex;justify-content:center;gap:clamp(8px,3vw,26px)}.tabs button{display:flex;align-items:center;gap:3px;min-height:44px;font-size:clamp(15px,4.2vw,19px);letter-spacing:-.025em;color:var(--g);transition:color .2s}.tabs button:hover,.tabs .on{color:#fff}.tabs .on{font-weight:500}
-.tabs svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}.tabs [aria-expanded=true] svg{transform:rotate(180deg);stroke:#ff3a30}
+.tabs{display:flex;justify-content:center;gap:clamp(14px,5vw,34px)}.tabs button{position:relative;min-height:48px;font-size:clamp(16px,4.4vw,20px);letter-spacing:-.025em;color:var(--g);transition:color .2s}.tabs button:hover,.tabs [aria-pressed=true]{color:#fff}.tabs [aria-pressed=true]{font-weight:500}
+.tabs button::after{content:"";position:absolute;inset:auto 0 3px;height:3px;border-radius:3px;background:var(--r);transform:scaleX(0);transition:transform .25s}.tabs [aria-pressed=true]::after{transform:none}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:abre .28s cubic-bezier(.2,.8,.2,1)}@keyframes abre{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
 .opt button{min-height:50px;padding:6px 10px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--l);line-height:1.2;color:#dcd7d5;text-align:center;transition:box-shadow .2s}.opt button:hover{box-shadow:inset 0 0 0 1px #77716e}.opt [aria-pressed=true],.opt [aria-pressed=true]:hover{box-shadow:none;background:var(--r);color:#fff;font-weight:500}
 @media(min-width:900px){.opt{grid-template-columns:repeat(3,1fr)}.home{padding-top:8px}.fig{height:clamp(240px,37svh,460px)}}
@@ -714,12 +714,11 @@ function loop(now) {
 const times = () => `<div class="tempo"><div class="time" role="group" aria-label="Tempo de treino">${TT.map(t => `<button data-time="${t}" aria-pressed="${t === S.T}">${t}<small>min</small></button>`).join('')}</div></div>`;
 const pills = (a, name, cur) => `<div class="pills" role="group">${a.map(([v, n]) => `<button data-${name}="${v}" aria-pressed="${v === cur}">${n}</button>`).join('')}</div>`;
 const tenho = () => `<div class="tenho"><div class="pills" role="group" aria-label="O que tens">${[['bar', 'Barra'], ['el', 'Elástico'], ['ha', 'Halteres'], ['chao', 'Tapete']].map(([k, n]) => `<button data-eq="${k}" aria-pressed="${S.eq[k]}">${n}</button>`).join('')}</div></div>`;
-const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 let heroAt = 0, heroTimer;
 function home() {
   const z = Z[S.z[S.sec]];
   page(`<div class="in home">${times()}<div class="fig"></div>
-  <div class="menu"><div class="tabs">${['forca', 'elasticidade', 'cardio', 'escalada'].map(s => `<button data-sec="${s}" aria-expanded="${s === aberto}" class="${s === S.sec ? 'on' : ''}">${SEC[s].nome}${SETA}</button>`).join('')}</div>
+  <div class="menu"><div class="tabs">${['forca', 'elasticidade', 'cardio', 'escalada'].map(s => `<button data-sec="${s}" aria-pressed="${s === S.sec}">${SEC[s].nome}</button>`).join('')}</div>
   ${aberto ? `<div class="opt" role="group" aria-label="${SEC[aberto].nome}">${SEC[aberto].z.map(i => `<button data-zone="${i}" aria-pressed="${aberto === S.sec && i === z.id}">${Z[i].nome}</button>`).join('')}</div>` : ''}</div>${tenho()}</div>
   <div class="start"><button class="big" data-start="z-${z.id}">Começar<span>${z.nome}, ${S.T} min</span></button></div>
   <a class="see" href="#z-${z.id}">Ver exercícios e ajustar</a><div class="in foot">${week()}${podeInstalar() ? '<button class="big alt" data-inst="1">Instalar no telemóvel</button>' : ''}</div>`);
@@ -805,7 +804,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) { if (e.target.id === 'ex') e.target.close(); return; }
   const d = b.dataset, re = () => { const n = Object.keys(d)[0], v = d[n], row = b.parentElement.scrollLeft; save(); route(true); const q = app.querySelector(`[data-${n}="${v}"]`); if (q) { q.focus({ preventScroll: true }); if (n === 'zone') q.parentElement.scrollLeft = row; } };
   if (d.time) { S.T = +d.time; re(); }
-  else if (d.sec) { if (aberto === d.sec) aberto = ''; else S.sec = aberto = d.sec; re(); }
+  else if (d.sec) { S.sec = aberto = d.sec; re(); }
   else if (d.zone) { S.z[S.sec] = d.zone; re(); }
   else if (d.lv) { S.lv = +d.lv; re(); }
   else if (d.eq) { S.eq[d.eq] = !S.eq[d.eq]; re(); }
