@@ -713,7 +713,7 @@ function loop(now) {
 /* ---- páginas ---- */
 const times = () => `<div class="tempo"><div class="time" role="group" aria-label="Tempo de treino">${TT.map(t => `<button data-time="${t}" aria-pressed="${t === S.T}">${t}<small>min</small></button>`).join('')}</div></div>`;
 const pills = (a, name, cur) => `<div class="pills" role="group">${a.map(([v, n]) => `<button data-${name}="${v}" aria-pressed="${v === cur}">${n}</button>`).join('')}</div>`;
-const tenho = () => `<div class="tenho"><span>Tenho</span><div class="pills" role="group" aria-label="O que tens">${[['bar', 'Barra'], ['el', 'Elástico'], ['ha', 'Halteres'], ['chao', 'Tapete']].map(([k, n]) => `<button data-eq="${k}" aria-pressed="${S.eq[k]}">${n}</button>`).join('')}</div></div>`;
+const tenho = () => `<div class="tenho"><div class="pills" role="group" aria-label="O que tens">${[['bar', 'Barra'], ['el', 'Elástico'], ['ha', 'Halteres'], ['chao', 'Tapete']].map(([k, n]) => `<button data-eq="${k}" aria-pressed="${S.eq[k]}">${n}</button>`).join('')}</div></div>`;
 const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 let heroAt = 0, heroTimer;
 function home() {
