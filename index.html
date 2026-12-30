@@ -38,13 +38,14 @@ main{padding:env(safe-area-inset-top,0px) 0 var(--b)}
 .tempo{width:100%}.time{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:400px;margin-inline:auto}
 .time button{display:grid;justify-items:center;align-content:center;height:64px;font-weight:300;font-size:32px;line-height:1;letter-spacing:-.05em;color:var(--g);border-radius:20px;transition:color .2s}.time button:hover{color:#fff}
 .time small{font-size:14px;font-weight:400;letter-spacing:0;margin-top:3px}.time [aria-pressed=true]{background:var(--r);color:#fff;font-weight:500}
-.home{display:grid;gap:14px;padding-top:14px}.fig{width:100%;height:clamp(230px,37svh,400px)}
-.menu{display:grid;gap:12px;min-height:226px;align-content:start}
+.home{display:grid;gap:14px;padding-top:14px}.fig{width:100%;height:clamp(210px,32svh,380px)}
+.menu{display:grid;gap:12px;align-content:start}
 .tabs{display:flex;justify-content:center;gap:clamp(8px,3vw,26px)}.tabs button{display:flex;align-items:center;gap:3px;min-height:44px;font-size:clamp(15px,4.2vw,19px);letter-spacing:-.025em;color:var(--g);transition:color .2s}.tabs button:hover,.tabs .on{color:#fff}.tabs .on{font-weight:500}
 .tabs svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}.tabs [aria-expanded=true] svg{transform:rotate(180deg);stroke:#ff3a30}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:abre .28s cubic-bezier(.2,.8,.2,1)}@keyframes abre{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
 .opt button{min-height:50px;padding:6px 10px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--l);line-height:1.2;color:#dcd7d5;text-align:center;transition:box-shadow .2s}.opt button:hover{box-shadow:inset 0 0 0 1px #77716e}.opt [aria-pressed=true],.opt [aria-pressed=true]:hover{box-shadow:none;background:var(--r);color:#fff;font-weight:500}
-@media(min-width:900px){.opt{grid-template-columns:repeat(3,1fr)}.menu{min-height:170px}.home{padding-top:8px}.fig{height:clamp(260px,42svh,480px)}}
+@media(min-width:900px){.opt{grid-template-columns:repeat(3,1fr)}.home{padding-top:8px}.fig{height:clamp(240px,37svh,460px)}}
+.tenho{display:grid;gap:2px;justify-items:center;width:100%}.tenho>span{font-size:14px;color:var(--g)}.tenho .pills{flex-wrap:nowrap}.tenho .pills button{padding:0 clamp(10px,3.4vw,16px);font-size:15px}
 .start{position:sticky;z-index:3;bottom:var(--b);width:100%;max-width:436px;margin-inline:auto;padding:8px 18px 0}.start .big{box-shadow:0 0 0 6px #000}
 .see{display:block;width:max-content;margin:8px auto 0;color:var(--g);padding:10px;text-underline-offset:4px;text-decoration-thickness:1px}
 .foot{padding-block:48px 40px;display:grid;gap:16px;justify-items:center;text-align:center;color:var(--g)}.foot h3{color:#fff}.foot .big{max-width:320px}.week{display:flex;gap:10px;justify-content:center}.week i{width:28px;font-style:normal;font-size:14px}.week b{display:block;width:3px;height:22px;border-radius:3px;background:#3b3634;margin:0 auto 6px}.week .on{background:var(--r)}
@@ -208,6 +209,7 @@ function bounds(ex) {
     if (n === 'bar') add(0, a, 10);
     if (n === 'table') { add(a, c, 4); add(b, c, 4); }
     if (n === 'door') add(a, b, 8);
+    if (n === 'elastico' && a === 'ponto') add(b, c, 5);
     if (n === 'rope') { add(-46, 194, 0); add(46, 194, 0); }
   }
   const y0 = ex.bar ? 26 : 0;                        // pendurado na barra: corta o espaço vazio até ao chão
@@ -321,6 +323,21 @@ function props(c, ex, s, ms, front) {
       if (n === 'table') { ln(2.4, [x, z], [y, z]); ln(2, [y - 5, 2], [y - 5, z]); ln(2, [x + 5, 2], [x + 5, z]); }
       if (n === 'door') { ln(2.4, [x, 0], [x, 190]); c.strokeStyle = RED; ln(2.4, s.a[1], [x, y]); }
     } else {
+      if (n === 'halter') for (const l of (x === 'um' || x === 'umo') ? [s.a] : [s.A, s.a]) {      // 'o' = visto de topo
+        const e = l[1], g = e[1] < 14 ? -Math.PI / 2 : Math.atan2(e[1] - l[0][1], e[0] - l[0][0]), q = [e[0] + Math.cos(g) * 3.5, e[1] + Math.sin(g) * 3.5], k = l === s.a || s.v === 'f' ? RED : '#7d1410';
+        if (x === 'o' || x === 'umo') { c.fillStyle = BG; c.beginPath(); c.arc(...q, 7, 0, 7); c.fill(); c.strokeStyle = k; c.lineWidth = 2.2; c.beginPath(); c.arc(...q, 5.4, 0, 7); c.stroke(); c.fillStyle = k; c.beginPath(); c.arc(...q, 1.6, 0, 7); c.fill(); }
+        else { const u = [-Math.sin(g), Math.cos(g)], P = (a, b) => [q[0] + u[0] * a + Math.cos(g) * b, q[1] + u[1] * a + Math.sin(g) * b]; c.strokeStyle = k; ln(2.2, P(-9, 0), P(9, 0)); ln(3.4, P(-8, -4), P(-8, 4)); ln(3.4, P(8, -4), P(8, 4)); }
+      }
+      if (n === 'elastico') {
+        c.strokeStyle = RED; const w = 1.9;
+        if (x === 'pe') { ln(w, s.F[1], s.A[1]); ln(w, s.f[1], s.a[1]); }
+        if (x === 'costas') { const p = [s.neck[0] - s.u2[0] * 9 - s.u2[1] * 12, s.neck[1] - s.u2[1] * 9 + s.u2[0] * 12]; ln(w, s.a[1], p); }
+        if (x === 'aA') ln(w, s.a[1], s.A[1]);
+        if (x === 'fF') ln(w, s.f[1], s.F[1]);
+        if (x === 'fa') ln(w, s.a[1], [s.tf[0], s.tf[1]]);
+        if (x === 'barra') ln(w, [s.a[1][0], 215], [s.f[1][0], s.f[1][1] - 4]);
+        if (x === 'ponto') { ln(w, s.a[1], [y, z]); if (s.v === 's') ln(w, s.A[1], [y, z]); c.fillStyle = PROP; c.beginPath(); c.arc(y, z, 3, 0, 7); c.fill(); }
+      }
       if (n === 'peso') { const l = s.a, g = Math.atan2(l[1][1] - l[0][1], l[1][0] - l[0][0]) + s.hd * RAD, e = [l[1][0] + Math.cos(g) * 5, l[1][1] + Math.sin(g) * 5]; c.strokeStyle = BG; ln(9, [e[0] - 1, e[1]], [e[0] + 1, e[1]]); c.fillStyle = RED; c.beginPath(); c.arc(...e, 4.6, 0, 7); c.fill(); }
       if (n === 'dedos') for (const l of [s.a, s.A]) { const g = Math.atan2(l[1][1] - l[0][1], l[1][0] - l[0][0]), e = [l[1][0] + Math.cos(g) * 7, l[1][1] + Math.sin(g) * 7]; c.strokeStyle = l === s.a ? LINE : FAR; for (let i = -2; i < 3; i++) { const h = g + i * .42 * s.op, L = 4 + 5 * s.op; ln(1.7, e, [e[0] + Math.cos(h) * L, e[1] + Math.sin(h) * L]); } }
       if (n === 'bar') { if (s.v === 'f') ln(2.4, [-70, x], [70, x]); else { c.fillStyle = BG; c.beginPath(); c.arc(s.a[1][0], x, 6.5, 0, 7); c.fill(); c.fillStyle = RED; c.beginPath(); c.arc(s.a[1][0], x, 4.6, 0, 7); c.fill(); } }
@@ -511,6 +528,51 @@ X('umaperna', 'Alongar uma perna', 'Um joelho ao peito, a outra perna longa. Tro
 X('enrolar', 'Enrolar', 'Do chão aos pés, vértebra a vértebra. E volta.', 'k', {}, { h: [0, 11], f: [90, 90] }, [[{ t: -90, a: [262, 264] }, 1900, 200], [{ t: -30, c: 44, a: [92, 94] }, 1500, 0], [{ t: 40, c: 26, a: [78, 82] }, 1500, 400], [{ t: -30, c: 44, a: [92, 94] }, 1900, 0]]);
 X('pontapelateral', 'Pontapé de lado', 'Deitado de lado, a perna de cima sobe sem rodar a anca.', 'go', { v: 'f', uni: 1 }, { h: [0, 18], t: 78, a: [92, 92], A: { r: [14, -18, 0, -30] }, f: [-84, 8, 0] }, [[{ F: [84, 20, 0] }], [{ F: { r: [32, 28, 64, 55] } }, 700, 300]]);
 
+/* ---------- halteres ---------- zs = treinos onde entram */
+const HA = (zs, x) => ({ ha: 1, eq: 'halteres', zs, props: [['halter', x]] }), STA = [0, 5, .4];
+X('hcurl', 'Curl com halteres', 'Cotovelos quietos junto ao corpo. Sobe em um, desce em três.', 'b', HA(['biceps', 'corpo', 'escpuxar'], 'o'), { f: STA }, [[{ a: [0, 14], A: [3, 17] }, 1000], [{ a: [6, 142], A: [9, 145] }, 1500, 200]]);
+X('hmartelo', 'Curl martelo', 'Palmas viradas uma para a outra. Um braço de cada vez.', 'ba', { ...HA(['biceps', 'escpuxar']), alt: 1 }, { f: STA, a: [0, 14], A: [3, 17] }, [[{}, 800, 60], [{ a: [6, 138] }, 900, 150]]);
+X('hremada', 'Remada inclinada', 'Costas direitas. Puxa os cotovelos para a anca.', 'db', HA(['biceps', 'corpo', 'esctudo', 'escpuxar']), { h: [-20, 80], t: 72, n: -10 }, [[{ a: [4, 2] }, 900], [{ a: [-72, 8], A: [-68, 12] }, 1200, 250]]);
+X('hpress', 'Press de ombros', 'Barriga apertada. Empurra para cima sem arquear as costas.', 'st', { v: 'f', ...HA(['triceps', 'corpo', 'escanta']) }, { f: [13, 5, .2] }, [[{ a: [78, 178] }, 900], [{ a: [164, 180] }, 1200, 150]]);
+X('hlateral', 'Elevação lateral', 'Sobe só até à altura dos ombros. Leve e controlado.', 's', { v: 'f', ...HA(['triceps', 'escanta'], 'o') }, { f: [13, 5, .2] }, [[{ a: [9, 6] }, 1000], [{ a: [86, 82] }, 1300, 200]]);
+X('htriceps', 'Tríceps acima da cabeça', 'Um halter com as duas mãos. Só os cotovelos dobram.', 't', HA(['triceps'], 'um'), { f: STA }, [[{ a: [172, 180], A: [169, 177] }, 1200], [{ a: [170, 292], A: [167, 289] }, 1000, 150]]);
+X('hsupino', 'Supino no chão', 'Desce até os cotovelos tocarem no chão, empurra para cima.', 'pt', { ...HA(['peito', 'escanta', 'corpo'], 'o'), chao: 1 }, { h: [0, 11], t: -90, f: [40, 5, 1] }, [[{ a: [180, 180] }, 1200], [{ a: [98, 180], A: [101, 180] }, 900, 150]]);
+X('hflexrema', 'Flexão com remada', 'Mãos nos halteres. Flexão e puxa um de cada vez.', 'pdt', { ...HA(['peito', 'corpo', 'hiit']), alt: 1 }, { a: [34, 8, -1] }, [[PL(59), 700], [PL(26), 600], [PL(59), 500], [{ ...PL(59), a: [-62, 24], A: [34, 8, -1] }, 500, 200]]);
+X('hgoblet', 'Agachamento com halter', 'Halter junto ao peito, cotovelos para baixo.', 'qg', HA(['pernas', 'corpo', 'semsaltos'], 'um'), {}, [[{ a: [22, 146], A: [25, 149] }, 1100], [{ h: [-26, 42], t: 24, a: [20, 140], A: [23, 143] }, 900, 200]]);
+X('hrdl', 'Peso morto romeno', 'Anca para trás, joelhos quase esticados, costas direitas.', 'igl', HA(['pernas', 'corpo', 'esctudo']), { a: [2, 0], A: [5, 3] }, [[{}, 1300], [{ h: [-24, 82], t: 78, n: -12, f: [0, 5, .7] }, 1100, 200]]);
+X('hafundo', 'Afundo com halteres', 'Braços soltos ao lado do corpo, tronco direito.', 'qg', { ...HA(['pernas']), alt: 1 }, { a: [0, 2], A: [3, 5] }, [[{}, 800], [{ h: [-8, 50], t: 4, f: [24, 5, 1], F: [-46, 13, 1] }, 800, 150]]);
+X('hinclina', 'Inclinação lateral', 'Desliza o halter pela perna. Não te inclines para a frente.', 'o', { v: 'f', ...HA(['abdominais', 'esccore'], 'o'), alt: 1 }, { f: [14, 5, .2], a: [6, 4] }, [[{}, 900, 0], [{ t: 20, c: 14 }, 900, 200]]);
+X('htwist', 'Rotação russa com halter', 'Roda os ombros, não só os braços.', 'ok', { v: 'f', ...HA(['abdominais'], 'umo'), alt: 1, pk: 0, chao: 1 }, { h: [0, 12], z: .92, f: { r: [7, 24, 2, 12] } }, [[{ t: 9, a: [38, 22, .8], A: [-32, 26, .6] }, 600, 150]]);
+X('hswing', 'Swing', 'A força vem da anca. Os braços só acompanham.', 'gi', HA(['hiit', 'pernas', 'semsaltos'], 'um'), {}, [[{ h: [-26, 74], t: 66, n: -12, a: [-14, -20], A: [-11, -17] }, 480, 60], [{ t: -2, a: [82, 84], A: [85, 87] }, 560, 80]]);
+X('hthruster', 'Agacha e empurra', 'Do fundo do agachamento até aos braços esticados, sem parar.', 'qgs', HA(['hiit', 'corpo']), {}, [[{ h: [-26, 43], t: 22, a: [30, 162], A: [33, 165] }, 650, 80], [{ a: [174, 180], A: [171, 177] }, 900, 120]]);
+/* ---------- elástico ---------- */
+const EL = (zs, ...p) => ({ el: 1, eq: 'elástico', zs, props: [['elastico', ...p]] });
+X('ecurl', 'Curl com elástico', 'Elástico por baixo dos pés. Trava a descida.', 'b', EL(['biceps', 'corpo', 'escpuxar'], 'pe'), { f: STA }, [[{ a: [0, 22], A: [3, 25] }, 1000], [{ a: [6, 138], A: [9, 141] }, 1500, 250]]);
+X('eremada', 'Remada com elástico', 'Elástico preso num ponto firme. Junta as omoplatas no fim.', 'db', EL(['biceps', 'corpo', 'esctudo', 'escpuxar', 'costas'], 'ponto', 92, 118), { h: [-6, 80], t: -4, f: [4, 5, 1] }, [[{ a: [76, 80], A: [79, 83] }, 900], [{ a: [-48, 78], A: [-45, 81] }, 1300, 350]]);
+X('eface', 'Puxar à cara', 'Cotovelos altos, puxa as mãos para as orelhas.', 'sd', EL(['triceps', 'escanta', 'escpuxar', 'costas'], 'ponto', 96, 158), { t: -3, f: STA }, [[{ a: [100, 102], A: [103, 105] }, 900], [{ a: [-88, 112], A: [-85, 115] }, 1300, 400]]);
+X('eabre', 'Abrir o elástico', 'Braços esticados à altura do peito. Abre até tocar no peito.', 'sd', { v: 'f', ...EL(['triceps', 'escanta', 'costas', 'escaquece'], 'aA') }, { f: [13, 5, .2] }, [[{ a: { r: [2, -5, 2, -12] } }, 900, 150], [{ a: { r: [27, -2, 52, -6] } }, 1200, 400]]);
+X('epress', 'Press de ombros com elástico', 'Elástico por baixo dos pés, empurra para cima.', 'st', { v: 'f', ...EL(['triceps'], 'pe') }, { f: [13, 5, .2] }, [[{ a: [74, 176] }, 900], [{ a: [166, 178] }, 1200, 200]]);
+X('epeito', 'Press de peito com elástico', 'Elástico preso atrás de ti. Empurra em frente e volta devagar.', 'pt', EL(['peito', 'corpo', 'escanta'], 'ponto', -72, 128), { h: [2, 86], t: 8, f: [18, 5, .8], F: [-20, 7, .5] }, [[{ a: [-52, 92], A: [-49, 95] }, 800], [{ a: [82, 86], A: [85, 89] }, 1200, 200]]);
+X('eflexao', 'Flexões com elástico', 'Elástico nas costas, uma ponta em cada mão.', 'pt', EL(['peito'], 'costas'), { a: [34, 4, -1] }, [[PL(56)], [PL(21), 700]]);
+X('eagacha', 'Agachamento com elástico', 'Pisa o elástico e segura-o nos ombros.', 'qg', EL(['pernas', 'corpo'], 'pe'), {}, [[{ a: [26, 158], A: [29, 161] }, 1100], [{ h: [-26, 43], t: 26, a: [24, 156], A: [27, 159] }, 900, 200]]);
+X('elado', 'Passo lateral com elástico', 'Elástico nos tornozelos, sempre esticado. Joelhos para fora.', 'g', { v: 'f', ...EL(['pernas', 'escanca', 'semsaltos'], 'fF'), alt: 1 }, { a: { r: [8, -24, -8, -14] } }, [[{ h: [0, 76], f: [17, 5, .7] }, 500, 100], [{ h: [10, 72], f: [42, 5, .6], F: [17, 5, .7] }, 500, 200]]);
+X('ecoice', 'Coice de pé com elástico', 'Tronco direito. A perna vai atrás sem arquear as costas.', 'gi', { ...EL(['pernas', 'escanca'], 'fF'), uni: 1 }, { F: [0, 5, .2], a: [16, 84], A: [20, 88] }, [[{ f: [-6, -8], t: 3 }, 800], [{ f: [-34, -38], t: 9 }, 900, 300]]);
+X('elenha', 'Lenhador com elástico', 'Preso em cima. Roda o tronco e puxa até à anca contrária.', 'ok', { v: 'f', ...EL(['abdominais', 'esccore'], 'ponto', -78, 178), uni: 1 }, { f: [18, 5, .4] }, [[{ t: -7, h: [-4, 86], a: [-30, 164, .5], A: [36, 162, .5] }, 800, 100], [{ t: 10, h: [6, 80], a: [40, 88, .5], A: [-34, 86, .5] }, 1300, 250]]);
+X('erot', 'Rotação externa com elástico', 'Cotovelos colados às costelas. Abre devagar.', 's', { v: 'f', ...EL(['triceps', 'escanta', 'escaquece'], 'aA') }, { f: [13, 5, .2] }, [[{ a: { r: [3, -27, 0, -20] } }, 900, 150], [{ a: { r: [3, -27, 25, -21] } }, 1300, 500]]);
+X('eposterior', 'Posteriores com elástico', 'Deitado, elástico no pé. Puxa a perna esticada para ti.', 'i', { ...EL(['espargata', 'alongbaixo', 'escanca'], 'fa'), uni: 1, chao: 1 }, { h: [0, 11], t: -90, F: [90, 90], A: [128, 150] }, [[{ f: [166, 166], a: [126, 148] }, 1500, 600], [{ f: [188, 188], a: [140, 120], A: [142, 122] }, 1500, 2600]]);
+X('eelevacao', 'Elevação com elástico', 'Elástico na barra e debaixo do pé, para te ajudar a subir.', 'bd', { ...EL(['biceps', 'escpuxar'], 'barra'), bar: 1, eq: 'barra e elástico', props: [['bar', 215], ['elastico', 'barra']] }, { a: [8, 215, -1] }, [[{ h: [0, 117], f: [16, -20] }, 900], [{ h: [-4, 146], t: -3, f: [40, -30] }, 1200, 200]]);
+
+/* exercícios deitado, sentado ou de joelhos no chão: só com tapete */
+'flexjoelhos superman nadador puxadachao ponte ponteuma burro crunch abdominal bicicleta elevapernas crunchinv prancha pranchalat pranchalatdip twist deadbug hollow canivete toquepes tesoura perdigueiro cobra pombo crianca gatovaca relaxa pranchasobe extensaotri flexoranca meiaespargata sentadafrente borboleta abertura lateral joelhospeito figura4 esfinge cem umaperna enrolar pontapelateral calcanhar remadamesa'.split(' ').forEach(i => { EX[i].chao = 1; });
+/* sem tapete, juntam-se estes */
+const DEPE = {
+  corpo: ['toqueombro', 'joelhocotovelo'], abdominais: ['joelhocotovelo', 'toqueombro', 'urso', 'agachachao', 'joelhosalto', 'passoalto'],
+  espargata: ['pernabalanco', 'afundolateral', 'dobra', 'triangulo', 'meiadobra'], costas: ['tronco', 'dobra', 'meiadobra', 'bracoscirc'],
+  pilates: ['cadeirayoga', 'pranchainv', 'arvore', 'chaturanga', 'gemeos', 'passoalto', 'minhoca', 'agachafundo'], esccore: ['toqueombro', 'joelhocotovelo', 'urso', 'passoalto'],
+  alongar: ['triceplong', 'gemeoparede', 'meiadobra', 'pescoco'], alongcima: ['prece', 'alongantebraco', 'tronco'], alongbaixo: ['meiadobra', 'triangulo', 'agachafundo', 'pernabalanco']
+};
+const FW = ['marcha', 'bracoscirc', 'tronco', 'ancacirc', 'pernabalanco', 'jacklado', 'pescoco', 'respirar'], FC = ['quadricep', 'dobra', 'abrirpeito', 'ombrocruza', 'triceplong', 'gemeoparede', 'prece', 'pescoco', 'respirar', 'alongantebraco'];
+
 /* ---------- treinos ---------- */
 const W = {
   cima: ['bracoscirc', 'tronco', 'jacklado', 'gatovaca', 'minhoca', 'marcha'],
@@ -578,19 +640,23 @@ for (const k in CLASS) CLASS[k].id = k;
 {
 const $ = s => document.querySelector(s), app = $('#app'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TT = [5, 10, 20, 30];
-const S = { sec: 'forca', z: { forca: 'corpo', elasticidade: 'yoga', cardio: 'jumping', escalada: 'esctudo' }, T: 10, lv: 1, bar: false, som: true, log: [] };
+const S = { sec: 'forca', z: { forca: 'corpo', elasticidade: 'yoga', cardio: 'jumping', escalada: 'esctudo' }, T: 10, lv: 1, eq: {}, som: true, log: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem('sua') || '{}')); } catch {}
 S.z = { forca: 'corpo', elasticidade: 'yoga', cardio: 'jumping', escalada: 'esctudo', ...S.z };
+S.eq = { bar: !!S.bar, el: false, ha: false, chao: true, ...S.eq }; delete S.bar;
 S.sec = 'forca'; let aberto = 'forca';                 // Força é sempre a principal
 const save = () => { try { localStorage.setItem('sua', JSON.stringify(S)); } catch {} };
 const LVN = { forca: ['Leve', 'Normal', 'Duro'], escalada: ['Leve', 'Normal', 'Duro'], cardio: ['Leve', 'Normal', 'Duro'], elasticidade: ['Curto', 'Normal', 'Longo'], aquecer: ['Curto', 'Normal', 'Longo'] };
 
 /* ---- plano de treino: soma sempre exatamente os minutos escolhidos ---- */
 const orders = {};
-const key = z => [z.id, S.lv, S.bar].join();
+const key = z => [z.id, S.lv, ...Object.values(S.eq)].join();
+const pode = i => ['bar', 'el', 'ha', 'chao'].every(k => !EX[i][k] || S.eq[k]);
 function pool(z) {
-  let p = z.ex.filter(i => S.bar || !EX[i].bar);
-  if (S.lv === 0) p = p.map(i => EASY[i] || i);
+  const facil = i => { const e = S.lv === 0 && EASY[i]; return !e ? i : pode(e) ? e : EX[i].m.includes('p') ? 'flexincl' : i; };
+  let p = z.ex.concat(S.eq.chao ? [] : DEPE[z.id] || []).filter(pode).map(facil);
+  const mat = Object.keys(EX).filter(i => EX[i].zs?.includes(z.id) && pode(i));      // o material que tens entra alternado com o resto
+  p = Array.from({ length: Math.max(p.length, mat.length) }, (_, i) => [mat[i], p[i]]).flat().filter(Boolean);
   return [...new Set(p)];
 }
 const order = z => orders[key(z)] ??= pool(z);
@@ -610,15 +676,16 @@ function plan(z, T = S.T) {
   }
   const [wn, ww] = { 5: [2, 20], 10: [3, 25], 20: [5, 25], 30: [6, 25] }[T], [cn, cw] = { 5: [1, 25], 10: [2, 30], 20: [4, 30], 30: [5, 30] }[T], g = 5;
   let av = t - wn * (ww + g) - cn * (cw + g) + g, main = [], cool = [];
-  const warm = W[z.w].slice(0, wn).map(id => ({ id, w: ww, r: g, ph: 'warm' })), slow = z.sec === 'elasticidade';
+  const warm = [...new Set(W[z.w].filter(pode).concat(FW.filter(pode)))].slice(0, wn).map(id => ({ id, w: ww, r: g, ph: 'warm' })), slow = z.sec === 'elasticidade';
   const k = T >= 20 && !slow ? Math.min(8, o.length) : o.length;
   while (av >= w + r) {
     main.push({ w, r, ph: 'main' }); av -= w + r;
     if (!slow && main.length % k === 0 && av >= w + r + 30) { main.at(-1).r += 30; av -= 30; }
   }
   main.forEach((b, i) => b.id = z.seq && main.length < k ? o[Math.floor(i * k / main.length)] : o[i % k]);
+  if (warm.at(-1).id === main[0].id) [warm[0].id, warm.at(-1).id] = [warm.at(-1).id, warm[0].id];
   let n = cn; while (av >= cw + g) { n++; av -= cw + g; }
-  const used = main.map(b => b.id), cl = C[z.c].filter(i => !used.includes(i)).concat(C[z.c]);
+  const used = main.map(b => b.id), cc = [...new Set(C[z.c].filter(pode).concat(FC.filter(pode)))], cl = cc.filter(i => !used.includes(i)).concat(cc);
   cool = cl.slice(0, n).map(id => ({ id, w: cw, r: g, ph: 'cool' })); spread(cool, av);
   return [...warm, ...main, ...cool];
 }
@@ -646,13 +713,14 @@ function loop(now) {
 /* ---- páginas ---- */
 const times = () => `<div class="tempo"><div class="time" role="group" aria-label="Tempo de treino">${TT.map(t => `<button data-time="${t}" aria-pressed="${t === S.T}">${t}<small>min</small></button>`).join('')}</div></div>`;
 const pills = (a, name, cur) => `<div class="pills" role="group">${a.map(([v, n]) => `<button data-${name}="${v}" aria-pressed="${v === cur}">${n}</button>`).join('')}</div>`;
+const tenho = () => `<div class="tenho"><span>Tenho</span><div class="pills" role="group" aria-label="O que tens">${[['bar', 'Barra'], ['el', 'Elástico'], ['ha', 'Halteres'], ['chao', 'Tapete']].map(([k, n]) => `<button data-eq="${k}" aria-pressed="${S.eq[k]}">${n}</button>`).join('')}</div></div>`;
 const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 let heroAt = 0, heroTimer;
 function home() {
   const z = Z[S.z[S.sec]];
   page(`<div class="in home">${times()}<div class="fig"></div>
   <div class="menu"><div class="tabs">${['forca', 'elasticidade', 'cardio', 'escalada'].map(s => `<button data-sec="${s}" aria-expanded="${s === aberto}" class="${s === S.sec ? 'on' : ''}">${SEC[s].nome}${SETA}</button>`).join('')}</div>
-  ${aberto ? `<div class="opt" role="group" aria-label="${SEC[aberto].nome}">${SEC[aberto].z.map(i => `<button data-zone="${i}" aria-pressed="${aberto === S.sec && i === z.id}">${Z[i].nome}</button>`).join('')}</div>${aberto === 'escalada' && z.ex.some(i => EX[i].bar) ? pills([['0', 'Sem barra'], ['1', 'Tenho barra']], 'bar', S.bar ? '1' : '0') : ''}` : ''}</div></div>
+  ${aberto ? `<div class="opt" role="group" aria-label="${SEC[aberto].nome}">${SEC[aberto].z.map(i => `<button data-zone="${i}" aria-pressed="${aberto === S.sec && i === z.id}">${Z[i].nome}</button>`).join('')}</div>` : ''}</div>${tenho()}</div>
   <div class="start"><button class="big" data-start="z-${z.id}">Começar<span>${z.nome}, ${S.T} min</span></button></div>
   <a class="see" href="#z-${z.id}">Ver exercícios e ajustar</a><div class="in foot">${week()}${podeInstalar() ? '<button class="big alt" data-inst="1">Instalar no telemóvel</button>' : ''}</div>`);
   heroAt = 0; hero();
@@ -692,32 +760,32 @@ function detail(r) {
   const z = getZ(r), p = plan(z), s = z.sec ? SEC[z.sec] : { nome: 'Clássicos' }, tot = total(p); cur = { r, z };
   const by = ph => { const m = new Map(); p.filter(b => b.ph === ph).forEach(b => m.has(b.id) ? m.get(b.id).n++ : m.set(b.id, { ...b, n: 1 })); return [...m.values()]; };
   const row = (b, ph) => `<button class="row" data-ex="${b.id}" data-ph="${ph}"><span class="c">${cv(b.id, 'data-l="0"')}</span><span><b>${EX[b.id].nome}</b><small>${EX[b.id].dica}</small></span><span>${b.n > 1 ? b.n + ' × ' : ''}${b.w} s</span></button>`;
-  const main = by('main'), eq = [...new Set(p.map(b => EX[b.id].eq).filter(Boolean))], first = p.filter(b => b.ph === 'main'), r0 = first[0].r % 30 || first[0].r;
-  const hasBar = z.ex.some(i => EX[i].bar), warm = by('warm'), cool = by('cool');
+  const main = by('main'), eq = [...new Set(p.flatMap(b => [...(EX[b.id].eq || '').split(' e '), EX[b.id].chao && 'tapete']).filter(Boolean))], first = p.filter(b => b.ph === 'main'), r0 = first[0].r % 30 || first[0].r;
+  const warm = by('warm'), cool = by('cool');
   const all = (t, n, l, ph) => `<section><div class="lh"><h2>${t}</h2>${n}</div>${l.map(b => row(b, ph)).join('')}</section>`;
   page(`<div class="in det"><a class="back" href="#${z.wr ? 'classicos' : z.sec === 'aquecer' ? 'aquecer' : 'inicio'}">Voltar</a><h1>${z.nome}</h1>${z.wr ? `<p class="sub">${z.d}</p>` : times()}
   <div class="fig">${cv(main[Math.min(1, main.length - 1)].id, `data-r="${tot / 3600}"`)}</div>
   ${z.wr ? '' : pills(LVN[z.sec].map((n, i) => [i, n]), 'lv', S.lv)}
-  ${hasBar && !z.wr ? pills([['0', 'Sem barra'], ['1', 'Tenho barra']], 'bar', S.bar ? '1' : '0') : ''}
+  ${z.wr ? '' : tenho()}
   <p class="sub">${z.wr ? mmss(tot) + ' no total. ' : ''}${first.length} ${first.length === 1 ? 'série' : 'séries'} de ${first[0].w} segundos${first[0].r ? `, ${z.sec && S.T !== 5 ? (z.lv || LV[z.sec])[S.lv][1] : r0} de pausa` : ', sem pausas'}. ${eq.length ? 'Precisas de: ' + eq.join(', ') + '.' : 'Não precisas de nada.'}</p></div>
   <div class="in list">${all('Treino', z.wr ? '' : '<button class="txt" data-mix="1">Outra versão</button>', main, 'main')}${warm.length ? all('Aquecimento', '<span class="sub">no início</span>', warm, 'warm') + all('Alongamento', '<span class="sub">no fim</span>', cool, 'cool') : ''}</div>
   <div class="start"><button class="big" data-start="${r}">Começar${z.wr ? '' : `<span>${S.T} min</span>`}</button></div>`);
 }
 let fil = 'todos';
 function library() {
-  const inSec = s => new Set(SEC[s].z.flatMap(z => Z[z].ex)), all = Object.keys(EX), l = fil === 'todos' ? all : fil === 'aquecer' || SEC[fil] ? all.filter(i => inSec(fil).has(i)) : all.filter(i => EX[i].m.includes(fil));
+  const all = Object.keys(EX), inSec = s => new Set(SEC[s].z.flatMap(z => Z[z].ex.concat(all.filter(i => EX[i].zs?.includes(z))))), l = fil === 'todos' ? all : fil === 'ha' || fil === 'el' ? all.filter(i => EX[i][fil]) : fil === 'aquecer' || SEC[fil] ? all.filter(i => inSec(fil).has(i)) : all.filter(i => EX[i].m.includes(fil));
   page(`<div class="in wide pg0"><div class="top"><h1>Exercícios</h1><p class="sub">${l.length} de ${all.length}. Toca num para o ver em grande.</p></div>
-  ${pills([['todos', 'Todos'], ['forca', 'Força'], ['elasticidade', 'Elasticidade'], ['cardio', 'Cardio'], ['escalada', 'Escalada'], ['k', 'Abdominais'], ['p', 'Peito'], ['b', 'Bíceps'], ['t', 'Tríceps'], ['s', 'Ombros'], ['d', 'Costas'], ['q', 'Coxas'], ['g', 'Glúteos'], ['a', 'Antebraços']], 'fil', fil)}
+  ${pills([['todos', 'Todos'], ['forca', 'Força'], ['elasticidade', 'Elasticidade'], ['cardio', 'Cardio'], ['escalada', 'Escalada'], ['k', 'Abdominais'], ['p', 'Peito'], ['b', 'Bíceps'], ['t', 'Tríceps'], ['s', 'Ombros'], ['d', 'Costas'], ['q', 'Coxas'], ['g', 'Glúteos'], ['a', 'Antebraços'], ['ha', 'Halteres'], ['el', 'Elástico']], 'fil', fil)}
   <div class="grid">${l.map((i, j) => `<button class="cell" data-ex="${i}"><div class="c">${cv(i, `data-o="${j * 370}"`)}</div><h3>${EX[i].nome}</h3></button>`).join('')}</div></div>`);
 }
 function sheet(id, ph) {
   const e = EX[id], d = $('#ex'), m = [...e.m].map(x => MUS[x]).join(', '), sw = ph === 'main' && cur?.z.sec;
-  d.innerHTML = `<div class="c">${cv(id, `data-r="0"`)}</div><div class="tx"><h2>${e.nome}</h2><p>${e.dica}${e.uni ? ` ${e.sw || 'Troca de lado'} a meio.` : ''}</p>${m ? `<p>Trabalha ${m}.</p>` : ''}${e.eq ? `<p>Precisas de: ${e.eq}.</p>` : ''}<div class="btn">${sw ? `<button class="big" data-swap="${id}">Trocar este</button>` : ''}<button class="big alt" data-close="1">Fechar</button></div></div>`;
+  d.innerHTML = `<div class="c">${cv(id, `data-r="0"`)}</div><div class="tx"><h2>${e.nome}</h2><p>${e.dica}${e.uni ? ` ${e.sw || 'Troca de lado'} a meio.` : ''}</p>${m ? `<p>Trabalha ${m}.</p>` : ''}${e.eq || e.chao ? `<p>Precisas de: ${[e.eq, e.chao && 'tapete'].filter(Boolean).join(', ')}.</p>` : ''}<div class="btn">${sw ? `<button class="big" data-swap="${id}">Trocar este</button>` : ''}<button class="big alt" data-close="1">Fechar</button></div></div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; watch(d);
 }
 function swapEx(id) {
   const z = cur.z, o = order(z), used = plan(z).map(b => b.id), i = o.indexOf(id);
-  const c = o.filter(x => !used.includes(x)), more = SEC[z.sec].z.flatMap(k => Z[k].ex).filter(x => !used.includes(x) && !o.includes(x) && (S.bar || !EX[x].bar) && [...EX[x].m].some(q => EX[id].m.includes(q)));
+  const c = o.filter(x => !used.includes(x)), more = SEC[z.sec].z.flatMap(k => Z[k].ex).filter(x => !used.includes(x) && !o.includes(x) && pode(x) && [...EX[x].m].some(q => EX[id].m.includes(q)));
   const n = [...c, ...more][0]; if (!n || i < 0) return id;
   const j = o.indexOf(n); if (j >= 0) [o[i], o[j]] = [o[j], o[i]]; else { o[i] = n; o.push(id); }
   if (j >= 0) { o.splice(j, 1); o.push(id); }
@@ -740,7 +808,7 @@ document.addEventListener('click', e => {
   else if (d.sec) { if (aberto === d.sec) aberto = ''; else S.sec = aberto = d.sec; re(); }
   else if (d.zone) { S.z[S.sec] = d.zone; re(); }
   else if (d.lv) { S.lv = +d.lv; re(); }
-  else if (d.bar) { S.bar = d.bar === '1'; re(); }
+  else if (d.eq) { S.eq[d.eq] = !S.eq[d.eq]; re(); }
   else if (d.fil) { fil = d.fil; re(); }
   else if (d.mix) { shuffle(cur.z); re(); }
   else if (d.ex) sheet(d.ex, d.ph);
