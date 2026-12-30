@@ -250,21 +250,10 @@ function muscle(c, a, b, o, r, s0 = .2, s1 = .8) {   // fuso vermelho, para a fr
   const at = (k, q) => [lerp(a[0], b[0], k) + nx * (o + q), lerp(a[1], b[1], k) + ny * (o + q)], p = at(s0, 0), e = at(s1, 0);
   c.fillStyle = RED; c.beginPath(); c.moveTo(...p); c.bezierCurveTo(...at(lerp(s0, s1, .3), w), ...at(lerp(s0, s1, .7), w), ...e); c.bezierCurveTo(...at(lerp(s0, s1, .7), -w), ...at(lerp(s0, s1, .3), -w), ...p); c.fill();
 }
-/* leitura do movimento: articulação que mais trabalha e extremidade que mais viaja */
-const ang3 = (a, j, b) => { const d = Math.atan2(a[1] - j[1], a[0] - j[0]) - Math.atan2(b[1] - j[1], b[0] - j[0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) / RAD; };
-const JOINTS = { cotovelo: s => [s.s1, s.a[0], s.a[1]], joelho: s => [s.h1, s.f[0], s.f[1]], anca: s => [s.neck, s.h, s.f[0]] };
-const ENDS = { a: s => s.a[1], A: s => s.A[1], f: s => s.f[1], F: s => s.F[1], h: s => s.h };
-function reading(ex) {
-  if (ex.rd) return ex.rd;
-  const n = 32, S = Array.from({ length: n }, (_, i) => poseAt(ex, ex.cyc * i / n)); let jt = null, best = 32, en = null, far = 26;
-  if (ex.v === 's' && ex.fr.length > 1) { const m = ex.m || '', pr = /[q]/.test(m) ? ['joelho', 'anca'] : /[ptbd]/.test(m) ? ['cotovelo'] : ['anca', 'joelho']; for (const k of pr) { const v = S.map(s => ang3(...JOINTS[k](s))); if (Math.max(...v) - Math.min(...v) > best) { jt = k; break; } } }
-  if (ex.fr.length > 1) for (const k in ENDS) { const p = S.map(ENDS[k]), d = Math.hypot(Math.max(...p.map(q => q[0])) - Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[1])) - Math.min(...p.map(q => q[1]))); if (d > far * (k === 'h' ? 1.25 : 1)) { far = d; en = k; } }
-  return ex.rd = { jt, en };
-}
 function drawFigure(c, W, H, ex, ms, o = {}) {
   const b = bounds(ex), pad = o.pad ?? .06, fl = o.floor ?? .07;
   const ring = o.ring, D = Math.min(W, H) - 2, tk = Math.max(8, D * .034), ri = D / 2 - tk * 1.9;
-  const sc = ring ? ri * 2.04 / Math.hypot(b.w, b.h) : Math.min(W * (1 - 2 * pad) / b.w, H * (1 - fl - pad) / b.h), s = poseAt(ex, ms), M = ex.m || '';
+  const sc = ring ? ri * 2.04 / Math.hypot(b.w, b.h) : Math.min(W * (1 - 2 * pad) / b.w, H * (1 - fl - pad) / b.h), s = poseAt(ex, ms), M = (ex.m || '')[0] || '';   // só o músculo principal
   const th = o.thick || 1, g = Math.max(1, 1.5 / sc) * th, mr = Math.max(.95, .75 / sc) * th;
   c.save(); c.clearRect(0, 0, W, H);
   const fy = ring ? H / 2 + b.h * sc / 2 : H * (1 - fl);
@@ -277,16 +266,9 @@ function drawFigure(c, W, H, ex, ms, o = {}) {
     c.globalAlpha = 1;
     if (!b.y0) { const q = Math.sqrt(Math.max(0, ri * ri - (fy - H / 2) ** 2)) * .94, G = c.createLinearGradient(W / 2 - q, 0, W / 2 + q, 0); G.addColorStop(0, '#5a535000'); G.addColorStop(.25, '#5a5350'); G.addColorStop(.75, '#5a5350'); G.addColorStop(1, '#5a535000'); c.fillStyle = G; c.fillRect(W / 2 - q, fy, 2 * q, 1.4); }
   } else if (o.line !== false && !b.y0) { c.fillStyle = '#3b3634'; c.fillRect(0, fy, W, 1.5); }
-  const m1 = o.mirror ? -1 : 1, scr = p => [W / 2 + m1 * sc * (p[0] - b.cx), fy - sc * (p[1] - b.y0)];
+  const m1 = o.mirror ? -1 : 1;
   c.translate(W / 2, fy); c.scale(m1 * sc, -sc); c.translate(-b.cx, -b.y0);
   c.lineCap = c.lineJoin = 'round';
-  const rd = ring && !o.plain ? reading(ex) : null;
-  if (rd?.en) {                                       // rasto do movimento
-    const N = 16, dt = Math.min(34, ex.cyc / 60), P = Array.from({ length: N }, (_, i) => ENDS[rd.en](poseAt(ex, ms - i * dt)));
-    c.strokeStyle = RED;
-    for (let i = N - 1; i > 0; i--) { c.globalAlpha = (1 - i / N) ** 1.6 * .8; c.lineWidth = lerp(3, .5, i / N); c.beginPath(); c.moveTo(...P[i]); c.lineTo(...P[i - 1]); c.stroke(); }
-    c.globalAlpha = 1;
-  }
   props(c, ex, s, ms, 0);
   const f = s.v === 'f';
   const hand = (l, m) => {                            // mão: apoia-se no chão ou continua o antebraço, com o pulso a dobrar
@@ -325,7 +307,7 @@ function drawFigure(c, W, H, ex, ms, o = {}) {
     if (!f) {                                          // pontas da fita: ficam para trás quando a cabeça se mexe
       const a = p(-q - .4), z = poseAt(ex, ms - 90).head, v = [(z[0] - s.head[0]) * .5, (z[1] - s.head[1]) * .5], k = Math.sin(ms / 210) * 1.2;
       c.lineWidth = Math.max(1.5, 1.1 / sc);
-      for (const [l, n] of [[10, 1.5], [7.5, 5]]) { const e = [a[0] - w[0] * l - u[0] * (n + k) + v[0], a[1] - w[1] * l - u[1] * (n + k) + v[1]]; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(a[0] - w[0] * l * .5 + u[0] * 1.2, a[1] - w[1] * l * .5 + u[1] * 1.2, ...e); c.stroke(); }
+      for (const [l, n] of [[10, 3]]) { const e = [a[0] - w[0] * l - u[0] * (n + k) + v[0], a[1] - w[1] * l - u[1] * (n + k) + v[1]]; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(a[0] - w[0] * l * .5 + u[0] * 1.2, a[1] - w[1] * l * .5 + u[1] * 1.2, ...e); c.stroke(); }
     }
   };
   const body = () => { c.fillStyle = LINE; trunk(g); segsPath(c, [neck, ...hds], g); c.fillStyle = BG; trunk(0); segsPath(c, [neck, ...hds], 0); band(); };
@@ -357,19 +339,7 @@ function drawFigure(c, W, H, ex, ms, o = {}) {
     headTop();
   }
   props(c, ex, s, ms, 1);
-  if (rd && D > 170 && Math.hypot(s.neck[0] - s.h[0], s.neck[1] - s.h[1]) > 30) {                                // marcadores de captura de movimento
-    c.fillStyle = '#fff'; for (const p of f ? [s.s1, s.s2, s.a[0], s.A[0], s.h1, s.h2, s.f[0], s.F[0]] : [s.s1, s.a[0], s.a[1], s.h, s.f[0], s.f[1]]) { c.beginPath(); c.arc(...p, 1.15, 0, 7); c.fill(); }
-  }
   c.restore();
-  if (rd?.jt && D > 220) {                            // ângulo da articulação principal, em direto
-    const [A, J, B] = JOINTS[rd.jt](s), v = Math.round(ang3(A, J, B)), a = scr(A), j = scr(J), e = scr(B), n = (p) => { const d = Math.hypot(p[0] - j[0], p[1] - j[1]) || 1; return [(p[0] - j[0]) / d, (p[1] - j[1]) / d]; }, p = n(a), q = n(e), R = 15 * sc;
-    const a0 = Math.atan2(p[1], p[0]), a1 = Math.atan2(q[1], q[0]), dl = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
-    c.strokeStyle = RED; c.lineWidth = 1.6; c.beginPath(); c.arc(j[0], j[1], R, a0, a0 + dl, dl < 0); c.stroke();
-    let bx = -(p[0] + q[0]), by = -(p[1] + q[1]); const bl = Math.hypot(bx, by); if (bl < .25) { bx = -p[1]; by = p[0]; if (bx < 0) { bx = -bx; by = -by; } } else { bx /= bl; by /= bl; }
-    const fs = Math.max(14, D * .046), L = 14 * sc + fs * .9; c.font = `500 ${fs}px "Helvetica Neue",Helvetica,Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    let tx = j[0] + bx * L, ty = j[1] + by * L; const hy = fy - fs * .8; if (ty > hy && !b.y0) { tx = j[0] - bx * L * 1.5; ty = Math.min(hy, j[1] - by * L * 1.5); }
-    c.lineWidth = 5; c.strokeStyle = BG; c.strokeText(v + '°', tx, ty); c.fillStyle = '#fff'; c.fillText(v + '°', tx, ty);
-  }
 }
 const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 function props(c, ex, s, ms, front) {
